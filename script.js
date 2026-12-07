@@ -1,5 +1,7 @@
 
-import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import {
+    initializeApp
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 
 import {
     getFirestore,
@@ -40,7 +42,9 @@ const firebaseConfig = {
 // ==========================================
 
 const app = initializeApp(firebaseConfig);
+
 const auth = getAuth(app);
+
 const db = getFirestore(app);
 
 
@@ -51,18 +55,40 @@ const db = getFirestore(app);
 const authForm = document.getElementById("authForm");
 
 const formTitle = document.getElementById("formTitle");
-const formDescription = document.getElementById("formDescription");
 
-const usernameGroup = document.getElementById("usernameGroup");
+const formDescription =
+    document.getElementById("formDescription");
 
-const mainButton = document.getElementById("mainButton");
+const usernameGroup =
+    document.getElementById("usernameGroup");
 
-const switchLink = document.getElementById("switchLink");
-const switchDescription = document.getElementById("switchDescription");
+const mainButton =
+    document.getElementById("mainButton");
 
-const message = document.getElementById("message");
+const switchLink =
+    document.getElementById("switchLink");
+
+const switchDescription =
+    document.getElementById("switchDescription");
+
+const message =
+    document.getElementById("message");
 
 let isRegister = true;
+
+let authActionInProgress = false;
+
+
+// ==========================================
+// LOCAL AUTHENTICATION PERSISTENCE
+// ==========================================
+
+// Keep the user logged in across browser sessions.
+
+const persistenceReady = setPersistence(
+    auth,
+    browserLocalPersistence
+);
 
 
 // ==========================================
@@ -146,7 +172,13 @@ function getErrorMessage(errorCode) {
             "Too many attempts. Please try again later.",
 
         "auth/network-request-failed":
-            "Network error. Check your internet connection."
+            "Network error. Check your internet connection.",
+
+        "auth/operation-not-allowed":
+            "This authentication method is not enabled.",
+
+        "auth/invalid-api-key":
+            "Firebase configuration error."
 
     };
 
@@ -166,20 +198,30 @@ async function ensureUserDocument(user) {
 
     const userSnap = await getDoc(userRef);
 
-    const username = user.displayName || "Mingle User";
+    const username =
+        user.displayName || "Mingle User";
+
+
+    // USERS COLLECTION
 
     if (!userSnap.exists()) {
 
         await setDoc(userRef, {
 
             uid: user.uid,
+
             username: username,
+
             email: user.email || "",
+
             createdAt: serverTimestamp()
 
         });
 
     }
+
+
+    // PUBLIC PROFILES COLLECTION
 
     const publicProfileRef = doc(
         db,
@@ -187,15 +229,20 @@ async function ensureUserDocument(user) {
         user.uid
     );
 
-    const publicProfileSnap = await getDoc(publicProfileRef);
+    const publicProfileSnap =
+        await getDoc(publicProfileRef);
+
 
     if (!publicProfileSnap.exists()) {
 
         await setDoc(publicProfileRef, {
 
             uid: user.uid,
+
             username: username,
+
             usernameLower: username.toLowerCase(),
+
             createdAt: serverTimestamp()
 
         });
@@ -213,7 +260,12 @@ authForm.addEventListener("submit", async function(event) {
 
     event.preventDefault();
 
-    const email = document.getElementById("email").value.trim();
+    if (mainButton.disabled) {
+        return;
+    }
+
+    const email =
+        document.getElementById("email").value.trim();
 
     const password =
         document.getElementById("password").value;
@@ -221,9 +273,23 @@ authForm.addEventListener("submit", async function(event) {
     const username =
         document.getElementById("username").value.trim();
 
+
+    // VALIDATION
+
+    if (!email) {
+
+        message.textContent =
+            "Please enter your email address.";
+
+        return;
+
+    }
+
     if (isRegister && !username) {
 
-        message.textContent = "Please enter your username.";
+        message.textContent =
+            "Please enter your username.";
+
         return;
 
     }
@@ -237,18 +303,19 @@ authForm.addEventListener("submit", async function(event) {
 
     }
 
+
     mainButton.disabled = true;
 
     message.textContent = "";
 
+    authActionInProgress = true;
+
+
     try {
 
-        // EXPLICITLY SAVE LOGIN STATE IN BROWSER
+        // WAIT FOR LOCAL PERSISTENCE
 
-        await setPersistence(
-            auth,
-            browserLocalPersistence
-        );
+        await persistenceReady;
 
 
         if (isRegister) {
@@ -262,21 +329,27 @@ authForm.addEventListener("submit", async function(event) {
                     password
                 );
 
+
             // SAVE USERNAME
 
-            await updateProfile(userCredential.user, {
+            await updateProfile(
+                userCredential.user,
+                {
+                    displayName: username
+                }
+            );
 
-                displayName: username
-
-            });
 
             // SAVE USER DATA
 
-            await ensureUserDocument(userCredential.user);
+            await ensureUserDocument(
+                userCredential.user
+            );
+
 
             console.log("Registration successful.");
 
-            window.location.href = "chat.html";
+            window.location.replace("chat.html");
 
         } else {
 
@@ -289,20 +362,23 @@ authForm.addEventListener("submit", async function(event) {
                     password
                 );
 
+
             console.log(
                 "Login successful:",
                 userCredential.user.uid
             );
 
+
             // CHECK USER DOCUMENTS
 
-            await ensureUserDocument(userCredential.user);
+            await ensureUserDocument(
+                userCredential.user
+            );
+
 
             console.log("User documents checked.");
 
-            // OPEN CHAT PAGE
-
-            window.location.href = "chat.html";
+            window.location.replace("chat.html");
 
         }
 
@@ -313,6 +389,8 @@ authForm.addEventListener("submit", async function(event) {
         message.textContent =
             getErrorMessage(error.code);
 
+        authActionInProgress = false;
+
         mainButton.disabled = false;
 
     }
@@ -321,21 +399,58 @@ authForm.addEventListener("submit", async function(event) {
 
 
 // ==========================================
-// AUTHENTICATION STATUS
+// AUTOMATIC AUTHENTICATION CHECK
 // ==========================================
 
-onAuthStateChanged(auth, function(user) {
+// If the user is already logged in,
+// automatically open the chat page.
 
-    if (user) {
+persistenceReady
+    .then(() => {
 
-        console.log("Logged in user:", user.email);
+        onAuthStateChanged(auth, async function(user) {
 
-        console.log("Username:", user.displayName);
+            if (user) {
 
-    } else {
+                console.log(
+                    "Existing session found:",
+                    user.email
+                );
 
-        console.log("No user is logged in.");
+                console.log(
+                    "Username:",
+                    user.displayName
+                );
 
-    }
 
-});
+                // Do not interrupt registration/login.
+
+                if (!authActionInProgress) {
+
+                    window.location.replace("chat.html");
+
+                }
+
+            } else {
+
+                console.log(
+                    "No active login session."
+                );
+
+            }
+
+        });
+
+    })
+    .catch(error => {
+
+        console.error(
+            "Persistence initialization failed:",
+            error
+        );
+
+        message.textContent =
+            "Could not restore your login session. Please refresh the page.";
+
+    });
+
