@@ -5,6 +5,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+    <meta name="theme-color" content="#0b1020">
+
     <title>Mingle - Your Chats</title>
 
     <link rel="stylesheet" href="chat.css">
@@ -14,120 +16,215 @@
 
     <main class="chat-container">
 
+        <!-- SIDEBAR -->
         <aside class="sidebar">
 
+            <!-- BRAND -->
             <div class="brand">
+
                 <div class="logo">M</div>
-                <h1>Mingle</h1>
+
+                <div class="brand-info">
+                    <h1>Mingle</h1>
+                    <p>Connect with everyone</p>
+                </div>
+
             </div>
 
+
+            <!-- SEARCH SECTION -->
             <div class="sidebar-heading">
-                <h2>Messages</h2>
+
+                <div class="section-heading">
+                    <h2>Messages</h2>
+                    <span class="section-indicator"></span>
+                </div>
 
                 <div class="search-container">
-                    <input
-                        type="text"
-                        id="userSearchInput"
-                        placeholder="Search by username..."
-                        autocomplete="off"
-                    >
 
-                    <div id="searchResults" class="search-results"></div>
+                    <div class="search-input-wrapper">
+
+                        <span class="search-icon">⌕</span>
+
+                        <input
+                            type="text"
+                            id="userSearchInput"
+                            placeholder="Search by username..."
+                            autocomplete="off"
+                        >
+
+                    </div>
+
+                    <div
+                        id="searchResults"
+                        class="search-results"
+                    ></div>
+
                 </div>
+
             </div>
 
-            <!-- CHAT LIST -->
+
+            <!-- RECENT CHATS -->
             <div class="chat-list-section">
 
-                <h3 class="chat-list-title">Recent Chats</h3>
+                <div class="chat-list-heading">
+                    <h3 class="chat-list-title">Recent Chats</h3>
+                    <span class="chat-list-label">PRIVATE</span>
+                </div>
 
                 <div id="chatList" class="chat-list">
 
                     <div class="empty-chats" id="emptyChats">
+
                         <div class="empty-icon">✉</div>
-                        <p>Your conversations will appear here.</p>
+
+                        <h4>No conversations yet</h4>
+
+                        <p>
+                            Search for someone by username
+                            and start your first conversation.
+                        </p>
+
                     </div>
 
                 </div>
 
             </div>
 
+
             <!-- USER PROFILE -->
             <div class="profile">
 
-                <div class="avatar" id="userAvatar">M</div>
-
-                <div class="profile-info">
-                    <h3 id="userName">Loading...</h3>
-                    <p id="userEmail">Please wait</p>
+                <div class="avatar profile-avatar" id="userAvatar">
+                    M
                 </div>
 
-                <button id="logoutButton" class="logout-button">
-                    Logout
+                <div class="profile-info">
+
+                    <h3 id="userName">Loading...</h3>
+
+                    <p id="userEmail">Please wait</p>
+
+                </div>
+
+                <button
+                    id="logoutButton"
+                    class="logout-button"
+                    type="button"
+                    title="Logout"
+                    aria-label="Logout"
+                >
+                    <span class="logout-icon">↪</span>
                 </button>
 
             </div>
 
         </aside>
 
-        <!-- CONVERSATION -->
+
+        <!-- MAIN CONVERSATION -->
         <section class="conversation">
 
-            <header class="conversation-header" id="conversationHeader">
+            <!-- CONVERSATION HEADER -->
+            <header
+                class="conversation-header chat-header"
+                id="conversationHeader"
+            >
 
                 <div class="chat-user-info">
 
-                    <div class="avatar" id="chatUserAvatar">M</div>
+                    <div class="avatar" id="chatUserAvatar">
+                        M
+                    </div>
 
-                    <div>
-                        <h2 id="chatUserName">Welcome to Mingle</h2>
+                    <div class="chat-user-details">
+
+                        <h2 id="chatUserName">
+                            Welcome to Mingle
+                        </h2>
+
                         <p id="chatUserStatus">
                             Select a user to start chatting
                         </p>
+
                     </div>
 
                 </div>
 
             </header>
 
+
             <!-- MESSAGES -->
-            <div class="messages-container" id="messagesContainer">
+            <div
+                class="messages-container"
+                id="messagesContainer"
+            >
 
                 <div class="welcome-content" id="welcomeContent">
 
                     <div class="welcome-logo">M</div>
 
+                    <div class="welcome-badge">
+                        YOUR PERSONAL CHAT SPACE
+                    </div>
+
                     <h1>Welcome to Mingle!</h1>
 
                     <p>
+                        Your conversations start here.
                         Select a user from the search results
-                        or recent chats to start a conversation.
+                        or recent chats to start messaging.
                     </p>
+
+                    <div class="welcome-decoration">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
 
                 </div>
 
             </div>
 
+
             <!-- MESSAGE INPUT -->
             <form class="message-form" id="messageForm">
 
-                <input
-                    type="text"
-                    id="messageInput"
-                    placeholder="Write a message..."
-                    autocomplete="off"
-                    disabled
-                >
+                <div class="message-input-wrapper">
 
-                <button type="submit" id="sendButton" disabled>
-                    Send
+                    <input
+                        type="text"
+                        id="messageInput"
+                        placeholder="Write a message..."
+                        autocomplete="off"
+                        disabled
+                    >
+
+                </div>
+
+                <button
+                    type="submit"
+                    id="sendButton"
+                    disabled
+                    aria-label="Send message"
+                >
+                    <span>Send</span>
+                    <span class="send-icon">➤</span>
                 </button>
 
             </form>
 
+            <div class="conversation-footer">
+                <span>Powered by Mingle</span>
+                <span>✦</span>
+                <span>Stay connected</span>
+            </div>
+
         </section>
 
     </main>
+
 
     <script type="module" src="chat.js"></script>
 

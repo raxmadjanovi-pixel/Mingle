@@ -1,7 +1,7 @@
 
-// ==========================================
-// 1. FIREBASE IMPORTS
-// ==========================================
+ // ==========================================
+ // 1. FIREBASE IMPORTS
+ // ==========================================
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 
@@ -118,7 +118,213 @@ const chatStatusListeners = new Map();
 
 
 // ==========================================
-// 6. AUTHENTICATION CHECK
+// 6. CALL VARIABLES
+// ==========================================
+
+let activeCall = null;
+let incomingCallId = null;
+
+let unsubscribeIncomingCalls = null;
+let unsubscribeCallState = null;
+let unsubscribeRemoteCandidates = null;
+
+let localMediaStream = null;
+let remoteMediaStream = null;
+let peerConnection = null;
+
+let callUi = null;
+let callButtons = null;
+let incomingCallPanel = null;
+
+const rtcConfiguration = {
+    iceServers: [
+        { urls: "stun:stun.l.google.com:19302" },
+        { urls: "stun:stun1.l.google.com:19302" }
+    ]
+};
+
+
+// ==========================================
+// 7. RINGTON SYSTEM
+// ==========================================
+
+let ringtoneAudioContext = null;
+let ringtoneTimer = null;
+let ringtoneUnlocked = false;
+
+function unlockRingtoneAudio() {
+
+    const AudioContextClass =
+        window.AudioContext || window.webkitAudioContext;
+
+    if (!AudioContextClass) {
+        console.warn("MINGLE: Web Audio API is not supported.");
+        return;
+    }
+
+    try {
+
+        if (!ringtoneAudioContext) {
+            ringtoneAudioContext = new AudioContextClass();
+        }
+
+        ringtoneAudioContext.resume().then(() => {
+
+            ringtoneUnlocked = true;
+
+            console.log("MINGLE: Ringtone audio unlocked.");
+
+            if (incomingCallId && !activeCall) {
+                startRingtone();
+            }
+
+        }).catch(error => {
+            console.warn("MINGLE: Audio unlock failed:", error);
+        });
+
+    } catch (error) {
+
+        console.error("MINGLE: Audio initialization error:", error);
+
+    }
+
+}
+
+
+// Unlock audio after user interaction.
+// This is needed because browsers can block autoplay.
+
+document.addEventListener(
+    "click",
+    unlockRingtoneAudio
+);
+
+document.addEventListener(
+    "keydown",
+    unlockRingtoneAudio
+);
+
+
+function playRingtoneTone(frequency, startTime, duration) {
+
+    if (
+        !ringtoneAudioContext ||
+        ringtoneAudioContext.state !== "running"
+    ) {
+        return;
+    }
+
+    const oscillator =
+        ringtoneAudioContext.createOscillator();
+
+    const gain =
+        ringtoneAudioContext.createGain();
+
+    oscillator.type = "sine";
+
+    oscillator.frequency.setValueAtTime(
+        frequency,
+        startTime
+    );
+
+    gain.gain.setValueAtTime(
+        0.0001,
+        startTime
+    );
+
+    gain.gain.exponentialRampToValueAtTime(
+        0.12,
+        startTime + 0.04
+    );
+
+    gain.gain.setValueAtTime(
+        0.12,
+        startTime + duration - 0.05
+    );
+
+    gain.gain.exponentialRampToValueAtTime(
+        0.0001,
+        startTime + duration
+    );
+
+    oscillator.connect(gain);
+    gain.connect(ringtoneAudioContext.destination);
+
+    oscillator.start(startTime);
+    oscillator.stop(startTime + duration + 0.02);
+
+}
+
+
+function playRingtoneSequence() {
+
+    if (
+        !ringtoneAudioContext ||
+        ringtoneAudioContext.state !== "running"
+    ) {
+        return;
+    }
+
+    const now = ringtoneAudioContext.currentTime;
+
+    playRingtoneTone(660, now, 0.25);
+    playRingtoneTone(880, now + 0.3, 0.3);
+
+}
+
+
+function startRingtone() {
+
+    if (
+        ringtoneTimer ||
+        !ringtoneUnlocked ||
+        !ringtoneAudioContext ||
+        ringtoneAudioContext.state !== "running"
+    ) {
+        return;
+    }
+
+    if (!incomingCallId || activeCall) {
+        return;
+    }
+
+    console.log("MINGLE: Incoming ringtone started.");
+
+    playRingtoneSequence();
+
+    ringtoneTimer = setInterval(() => {
+
+        if (!incomingCallId || activeCall) {
+            stopRingtone();
+            return;
+        }
+
+        if (ringtoneAudioContext.state === "running") {
+            playRingtoneSequence();
+        }
+
+    }, 1800);
+
+}
+
+
+function stopRingtone() {
+
+    if (ringtoneTimer) {
+
+        clearInterval(ringtoneTimer);
+
+        ringtoneTimer = null;
+
+    }
+
+    console.log("MINGLE: Ringtone stopped.");
+
+}
+
+
+// ==========================================
+// 8. AUTHENTICATION CHECK
 // ==========================================
 
 console.log("MINGLE: Chat.js loaded.");
@@ -156,6 +362,8 @@ onAuthStateChanged(auth, function(user) {
             unsubscribeIncomingCalls = null;
         }
 
+        stopRingtone();
+
         endCall(false);
 
         window.location.href = "index.html";
@@ -166,7 +374,7 @@ onAuthStateChanged(auth, function(user) {
 
 
 // ==========================================
-// 7. ONLINE / OFFLINE PRESENCE
+// 9. ONLINE / OFFLINE PRESENCE
 // ==========================================
 
 function setupPresence(uid) {
@@ -220,7 +428,7 @@ function setupPresence(uid) {
 
 
 // ==========================================
-// 8. LOGOUT
+// 10. LOGOUT
 // ==========================================
 
 logoutButton.addEventListener("click", async function() {
@@ -256,6 +464,8 @@ logoutButton.addEventListener("click", async function() {
 
         clearChatStatusListeners();
 
+        stopRingtone();
+
         await endCall(true);
 
         if (currentUser) {
@@ -290,7 +500,7 @@ logoutButton.addEventListener("click", async function() {
 
 
 // ==========================================
-// 9. USER SEARCH
+// 11. USER SEARCH
 // ==========================================
 
 userSearchInput.addEventListener("input", async () => {
@@ -372,7 +582,7 @@ userSearchInput.addEventListener("input", async () => {
 
 
 // ==========================================
-// 10. OPEN PRIVATE CHAT
+// 12. OPEN PRIVATE CHAT
 // ==========================================
 
 async function openPrivateChat(selectedUser) {
@@ -462,7 +672,7 @@ async function openPrivateChat(selectedUser) {
 
 
 // ==========================================
-// 11. CURRENT CHAT USER STATUS
+// 13. CURRENT CHAT USER STATUS
 // ==========================================
 
 function listenForCurrentChatStatus(uid) {
@@ -506,7 +716,7 @@ function listenForCurrentChatStatus(uid) {
 
 
 // ==========================================
-// 12. CLEAR STATUS LISTENERS
+// 14. CLEAR STATUS LISTENERS
 // ==========================================
 
 function clearChatStatusListeners() {
@@ -521,7 +731,7 @@ function clearChatStatusListeners() {
 
 
 // ==========================================
-// 13. RECENT CHATS
+// 15. RECENT CHATS
 // ==========================================
 
 function listenForChatList(userId) {
@@ -843,7 +1053,7 @@ function listenForChatList(userId) {
 
 
 // ==========================================
-// 14. SEND MESSAGE
+// 16. SEND MESSAGE
 // ==========================================
 
 messageForm.addEventListener("submit", async function(event) {
@@ -900,7 +1110,7 @@ messageForm.addEventListener("submit", async function(event) {
 
 
 // ==========================================
-// 15. REAL-TIME MESSAGE LISTENER
+// 17. REAL-TIME MESSAGE LISTENER
 // ==========================================
 
 function listenForMessages(conversationId) {
@@ -1015,36 +1225,7 @@ function listenForMessages(conversationId) {
 
 
 // ==========================================
-// 16. MINGLE AUDIO / VIDEO CALLS (WEBRTC)
-// ==========================================
-
-let activeCall = null;
-let incomingCallId = null;
-
-let unsubscribeIncomingCalls = null;
-let unsubscribeCallState = null;
-let unsubscribeRemoteCandidates = null;
-
-let localMediaStream = null;
-let remoteMediaStream = null;
-let peerConnection = null;
-
-let callUi = null;
-let callButtons = null;
-let incomingCallPanel = null;
-
-const rtcConfiguration = {
-
-    iceServers: [
-        { urls: "stun:stun.l.google.com:19302" },
-        { urls: "stun:stun1.l.google.com:19302" }
-    ]
-
-};
-
-
-// ==========================================
-// 17. CREATE CALL INTERFACE
+// 18. CREATE CALL INTERFACE
 // ==========================================
 
 function createCallInterface() {
@@ -1223,7 +1404,7 @@ function createCallInterface() {
 
 
 // ==========================================
-// 18. CALL INTERFACE HELPERS
+// 19. CALL INTERFACE HELPERS
 // ==========================================
 
 function callButtonStyle() {
@@ -1294,7 +1475,7 @@ function getLocalVideoElement() {
 
 
 // ==========================================
-// 19. GET MICROPHONE / CAMERA
+// 20. GET MICROPHONE / CAMERA
 // ==========================================
 
 async function getCallMedia(callType) {
@@ -1330,7 +1511,7 @@ async function getCallMedia(callType) {
 
 
 // ==========================================
-// 20. CREATE WEBRTC CONNECTION
+// 21. CREATE WEBRTC CONNECTION
 // ==========================================
 
 function createPeerConnection(callId, remoteUid) {
@@ -1443,7 +1624,7 @@ function createPeerConnection(callId, remoteUid) {
 
 
 // ==========================================
-// 21. START OUTGOING CALL
+// 22. START OUTGOING CALL
 // ==========================================
 
 async function startOutgoingCall(callType) {
@@ -1597,7 +1778,7 @@ async function startOutgoingCall(callType) {
 
 
 // ==========================================
-// 22. LISTEN FOR INCOMING CALLS
+// 23. LISTEN FOR INCOMING CALLS
 // ==========================================
 
 function listenForIncomingCalls() {
@@ -1630,6 +1811,8 @@ function listenForIncomingCalls() {
 
                 incomingCallId = null;
 
+                stopRingtone();
+
                 setIncomingPanelVisible(false);
 
                 return;
@@ -1654,6 +1837,8 @@ function listenForIncomingCalls() {
                 callerName
             );
 
+            startRingtone();
+
         },
 
         (error) => {
@@ -1671,7 +1856,7 @@ function listenForIncomingCalls() {
 
 
 // ==========================================
-// 23. ACCEPT INCOMING CALL
+// 24. ACCEPT INCOMING CALL
 // ==========================================
 
 async function acceptIncomingCall() {
@@ -1685,6 +1870,8 @@ async function acceptIncomingCall() {
     }
 
     const callId = incomingCallId;
+
+    stopRingtone();
 
     try {
 
@@ -1826,7 +2013,7 @@ async function acceptIncomingCall() {
 
 
 // ==========================================
-// 24. DECLINE INCOMING CALL
+// 25. DECLINE INCOMING CALL
 // ==========================================
 
 async function declineIncomingCall() {
@@ -1836,6 +2023,8 @@ async function declineIncomingCall() {
     }
 
     const callId = incomingCallId;
+
+    stopRingtone();
 
     incomingCallId = null;
 
@@ -1874,7 +2063,7 @@ async function declineIncomingCall() {
 
 
 // ==========================================
-// 25. WATCH ACTIVE CALL
+// 26. WATCH ACTIVE CALL
 // ==========================================
 
 function watchActiveCall(callId) {
@@ -1967,7 +2156,7 @@ function watchActiveCall(callId) {
 
 
 // ==========================================
-// 26. END CALL
+// 27. END CALL
 // ==========================================
 
 async function endCall(notifyRemote = true) {
@@ -1975,6 +2164,8 @@ async function endCall(notifyRemote = true) {
     const oldCall = activeCall;
 
     const callId = oldCall?.id;
+
+    stopRingtone();
 
     activeCall = null;
     incomingCallId = null;
@@ -2086,7 +2277,7 @@ async function endCall(notifyRemote = true) {
 
 
 // ==========================================
-// 27. MICROPHONE CONTROL
+// 28. MICROPHONE CONTROL
 // ==========================================
 
 function toggleMicrophone() {
@@ -2124,7 +2315,7 @@ function toggleMicrophone() {
 
 
 // ==========================================
-// 28. CAMERA CONTROL
+// 29. CAMERA CONTROL
 // ==========================================
 
 function toggleCamera() {
@@ -2162,9 +2353,9 @@ function toggleCamera() {
 
 
 // ==========================================
-// 29. INITIALIZE CALL INTERFACE
+// 30. INITIALIZE CALL INTERFACE
 // ==========================================
 
 createCallInterface();
 
-console.log("MINGLE: Audio and video call system loaded.");
+console.log("MINGLE: Audio, video and ringtone systems loaded.");
