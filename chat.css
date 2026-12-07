@@ -2,6 +2,7 @@
 /* ==========================================
    MINGLE - MODERN CHAT INTERFACE
    Desktop / Tablet / Mobile
+   Full Screen Mobile Chat Navigation
 ========================================== */
 
 
@@ -38,24 +39,34 @@
     --text-muted: #71809a;
 
     --online: #22c55e;
+    --danger: #ef4444;
 }
 
 html {
+    width: 100%;
     min-height: 100%;
 }
 
 body {
-    font-family: Arial, Helvetica, sans-serif;
-    background: var(--background);
-    color: var(--text);
+    width: 100%;
     min-height: 100vh;
     min-height: 100dvh;
+
+    font-family: Arial, Helvetica, sans-serif;
+
+    background: var(--background);
+    color: var(--text);
+
     overflow: hidden;
 }
 
 button,
 input {
     font-family: inherit;
+}
+
+button {
+    -webkit-tap-highlight-color: transparent;
 }
 
 
@@ -65,11 +76,16 @@ input {
 
 .chat-container {
     display: flex;
+
     width: 100%;
     height: 100vh;
     height: 100dvh;
+
     min-height: 0;
+
     overflow: hidden;
+
+    position: relative;
 }
 
 
@@ -80,7 +96,9 @@ input {
 .sidebar {
     width: 355px;
     min-width: 320px;
+
     height: 100%;
+
     background: var(--sidebar);
 
     border-right: 1px solid var(--border);
@@ -91,6 +109,7 @@ input {
     padding: 25px 20px 18px;
 
     flex-shrink: 0;
+
     overflow: hidden;
 }
 
@@ -102,6 +121,7 @@ input {
 .brand {
     display: flex;
     align-items: center;
+
     gap: 13px;
 
     padding: 5px 5px 27px;
@@ -170,8 +190,11 @@ input {
 .section-indicator {
     width: 7px;
     height: 7px;
+
     border-radius: 50%;
+
     background: var(--online);
+
     box-shadow: 0 0 10px rgba(34, 197, 94, 0.5);
 }
 
@@ -188,6 +211,7 @@ input {
 .search-input-wrapper {
     display: flex;
     align-items: center;
+
     gap: 10px;
 
     width: 100%;
@@ -204,13 +228,16 @@ input {
 
 .search-input-wrapper:focus-within {
     border-color: var(--primary);
+
     box-shadow: 0 0 0 3px rgba(85, 120, 255, 0.12);
 }
 
 .search-icon {
     color: #8292b1;
+
     font-size: 25px;
     line-height: 1;
+
     transform: rotate(-20deg);
 }
 
@@ -239,17 +266,20 @@ input {
 .search-results {
     display: flex;
     flex-direction: column;
+
     gap: 7px;
 
     margin-top: 9px;
 
     max-height: 240px;
+
     overflow-y: auto;
 }
 
 .search-result {
     display: flex;
     align-items: center;
+
     gap: 12px;
 
     padding: 13px;
@@ -271,7 +301,9 @@ input {
 
 .search-result small {
     display: block;
+
     margin-top: 5px;
+
     color: var(--text-secondary);
 }
 
@@ -310,6 +342,7 @@ input {
 .chat-list-label {
     font-size: 9px;
     letter-spacing: 1px;
+
     color: #7988a6;
 
     padding: 5px 8px;
@@ -318,21 +351,17 @@ input {
     border-radius: 6px;
 }
 
-
-/* CHAT LIST */
-
 .chat-list {
     display: flex;
     flex-direction: column;
+
     gap: 7px;
 }
-
-
-/* CHAT ITEM */
 
 .chat-list-item {
     display: flex;
     align-items: center;
+
     gap: 12px;
 
     padding: 12px;
@@ -351,6 +380,7 @@ input {
 
 .chat-list-item.active {
     background: rgba(85, 120, 255, 0.13);
+
     border-color: rgba(85, 120, 255, 0.2);
 }
 
@@ -360,6 +390,7 @@ input {
 .chat-list-avatar {
     width: 45px;
     height: 45px;
+
     min-width: 45px;
 
     border-radius: 50%;
@@ -371,6 +402,7 @@ input {
     background: var(--gradient);
 
     color: white;
+
     font-size: 16px;
     font-weight: 700;
 
@@ -387,6 +419,7 @@ input {
 
 .chat-list-info h4 {
     color: white;
+
     font-size: 14px;
     font-weight: 600;
 
@@ -399,6 +432,7 @@ input {
 
 .chat-list-info p {
     color: var(--text-secondary);
+
     font-size: 12px;
 
     overflow: hidden;
@@ -410,6 +444,7 @@ input {
     display: block;
 
     color: var(--text-muted);
+
     font-size: 10px;
 
     margin-top: 5px;
@@ -417,8 +452,10 @@ input {
 
 .chat-list-empty {
     color: var(--text-secondary);
+
     font-size: 13px;
     text-align: center;
+
     padding: 20px 5px;
 }
 
@@ -428,6 +465,7 @@ input {
 .empty-chats {
     display: flex;
     flex-direction: column;
+
     align-items: center;
     justify-content: center;
 
@@ -451,6 +489,7 @@ input {
     background: rgba(85, 120, 255, 0.12);
 
     color: #8297ff;
+
     font-size: 25px;
 
     margin-bottom: 16px;
@@ -458,12 +497,15 @@ input {
 
 .empty-chats h4 {
     color: #dce5f5;
+
     font-size: 13px;
+
     margin-bottom: 8px;
 }
 
 .empty-chats p {
     color: var(--text-muted);
+
     font-size: 11px;
     line-height: 1.6;
 }
@@ -489,6 +531,7 @@ input {
 
 .status-dot.online {
     background: var(--online);
+
     box-shadow: 0 0 8px rgba(34, 197, 94, 0.5);
 }
 
@@ -504,6 +547,7 @@ input {
 .profile {
     display: flex;
     align-items: center;
+
     gap: 11px;
 
     padding: 17px 3px 2px;
@@ -555,6 +599,7 @@ input {
 
 .profile-info p {
     color: var(--text-muted);
+
     font-size: 10px;
 
     overflow: hidden;
@@ -572,6 +617,7 @@ input {
     background: transparent;
 
     color: #aab8d0;
+
     font-size: 21px;
 
     cursor: pointer;
@@ -587,7 +633,9 @@ input {
 
 .logout-button:hover {
     background: rgba(239, 68, 68, 0.12);
+
     border-color: rgba(239, 68, 68, 0.3);
+
     color: #ff7777;
 }
 
@@ -625,6 +673,7 @@ input {
     display: flex;
     align-items: center;
     justify-content: space-between;
+
     gap: 15px;
 
     background: rgba(18, 28, 47, 0.95);
@@ -639,6 +688,7 @@ input {
 .chat-user-info {
     display: flex;
     align-items: center;
+
     gap: 13px;
 
     min-width: 0;
@@ -647,6 +697,7 @@ input {
 .chat-user-info .avatar {
     width: 47px;
     height: 47px;
+
     min-width: 47px;
 
     font-size: 19px;
@@ -658,6 +709,7 @@ input {
 
 .chat-user-info h2 {
     color: white;
+
     font-size: 16px;
     font-weight: 700;
 
@@ -670,6 +722,7 @@ input {
 
 .chat-user-info p {
     color: var(--text-secondary);
+
     font-size: 12px;
 }
 
@@ -681,6 +734,41 @@ input {
 .conversation-header button {
     cursor: pointer;
     transition: 0.2s ease;
+}
+
+
+/* ==========================================
+   MOBILE BACK BUTTON
+========================================== */
+
+#mingleMobileBackButton {
+    display: none;
+
+    width: 38px;
+    height: 38px;
+
+    min-width: 38px;
+
+    align-items: center;
+    justify-content: center;
+
+    border: 1px solid var(--border);
+    border-radius: 11px;
+
+    background: #1a2740;
+
+    color: white;
+
+    font-size: 23px;
+    line-height: 1;
+
+    cursor: pointer;
+
+    transition: 0.2s ease;
+}
+
+#mingleMobileBackButton:hover {
+    background: #263653;
 }
 
 
@@ -698,6 +786,7 @@ input {
 
     display: flex;
     flex-direction: column;
+
     gap: 13px;
 
     background:
@@ -721,6 +810,7 @@ input {
 
     display: flex;
     flex-direction: column;
+
     align-items: center;
 
     text-align: center;
@@ -784,6 +874,7 @@ input {
 .welcome-decoration {
     display: flex;
     align-items: center;
+
     gap: 7px;
 
     margin-top: 28px;
@@ -815,12 +906,15 @@ input {
 
 .messages-container .welcome-content h1 {
     color: white;
+
     font-size: 27px;
+
     margin: 0 0 13px;
 }
 
 .messages-container .welcome-content p {
     color: var(--text-secondary);
+
     font-size: 13px;
     line-height: 1.8;
 }
@@ -926,12 +1020,109 @@ input {
 
 
 /* ==========================================
+   CALL HISTORY MESSAGE
+========================================== */
+
+.call-history-message {
+    align-self: center;
+
+    width: fit-content;
+    max-width: 90%;
+
+    display: flex;
+    align-items: center;
+
+    gap: 12px;
+
+    padding: 13px 18px;
+
+    margin: 8px auto;
+
+    background: #18253b;
+
+    border: 1px solid rgba(148, 163, 184, 0.13);
+
+    border-radius: 15px;
+
+    color: white;
+
+    text-align: left;
+}
+
+.call-history-icon {
+    width: 39px;
+    height: 39px;
+
+    min-width: 39px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 12px;
+
+    background: rgba(85, 120, 255, 0.15);
+
+    color: #91a5ff;
+
+    font-size: 19px;
+}
+
+.call-history-info {
+    min-width: 0;
+}
+
+.call-history-info h4 {
+    color: white;
+
+    font-size: 12px;
+    font-weight: 700;
+
+    margin-bottom: 5px;
+}
+
+.call-history-info p {
+    color: var(--text-secondary);
+
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.call-history-info small {
+    display: block;
+
+    color: var(--text-muted);
+
+    font-size: 10px;
+
+    margin-top: 4px;
+}
+
+
+/* ==========================================
+   CALL TIMER
+========================================== */
+
+.call-timer {
+    color: var(--online);
+
+    font-size: 12px;
+    font-weight: 700;
+
+    font-variant-numeric: tabular-nums;
+
+    white-space: nowrap;
+}
+
+
+/* ==========================================
    MESSAGE INPUT
 ========================================== */
 
 .message-form {
     display: flex;
     align-items: center;
+
     gap: 12px;
 
     padding: 17px 25px;
@@ -954,6 +1145,7 @@ input {
     padding: 15px 18px;
 
     border: 1px solid rgba(148, 163, 184, 0.13);
+
     border-radius: 13px;
 
     outline: none;
@@ -969,6 +1161,7 @@ input {
 
 .message-form input:focus {
     border-color: var(--primary);
+
     box-shadow: 0 0 0 3px rgba(85, 120, 255, 0.1);
 }
 
@@ -1004,6 +1197,7 @@ input {
     display: flex;
     align-items: center;
     justify-content: center;
+
     gap: 10px;
 
     box-shadow: 0 5px 15px rgba(85, 120, 255, 0.17);
@@ -1013,6 +1207,7 @@ input {
 
 .message-form button:hover:not(:disabled) {
     transform: translateY(-2px);
+
     box-shadow: 0 8px 22px rgba(85, 120, 255, 0.3);
 }
 
@@ -1022,7 +1217,9 @@ input {
 
 .message-form button:disabled {
     opacity: 0.4;
+
     cursor: not-allowed;
+
     box-shadow: none;
 }
 
@@ -1039,6 +1236,7 @@ input {
     display: flex;
     align-items: center;
     justify-content: center;
+
     gap: 7px;
 
     padding: 0 10px 9px;
@@ -1085,11 +1283,12 @@ input {
    TABLETS
 ========================================== */
 
-@media (max-width: 1000px) {
+@media (max-width: 1000px) and (min-width: 701px) {
 
     .sidebar {
         width: 310px;
         min-width: 285px;
+
         padding: 20px 15px 15px;
     }
 
@@ -1109,46 +1308,56 @@ input {
 
 
 /* ==========================================
-   MOBILE
+   MOBILE - CHAT LIST SCREEN
 ========================================== */
 
 @media (max-width: 700px) {
 
     html,
     body {
+        width: 100%;
+        height: 100%;
+
         min-height: 100%;
-        overflow-x: hidden;
-        overflow-y: auto;
+
+        overflow: hidden;
     }
 
     .chat-container {
-        width: 100%;
-        height: auto;
-        min-height: 100vh;
-        min-height: 100dvh;
-
         display: flex;
         flex-direction: column;
 
-        overflow: visible;
+        width: 100%;
+        height: 100vh;
+        height: 100dvh;
+
+        min-height: 0;
+
+        overflow: hidden;
+
+        position: relative;
     }
 
 
     /* SIDEBAR */
 
     .sidebar {
+        display: flex;
+
         width: 100%;
         min-width: 0;
 
-        height: auto;
-        min-height: auto;
+        height: 100%;
+        min-height: 0;
+
+        flex: 1;
 
         padding: 13px 15px 10px;
 
         border-right: none;
-        border-bottom: 1px solid var(--border);
+        border-bottom: none;
 
-        overflow: visible;
+        overflow: hidden;
     }
 
 
@@ -1156,6 +1365,7 @@ input {
 
     .brand {
         padding: 2px 2px 14px;
+
         gap: 11px;
     }
 
@@ -1197,11 +1407,13 @@ input {
 
     #userSearchInput {
         padding: 14px 0;
+
         font-size: 16px;
     }
 
     .search-results {
         max-height: 180px;
+
         overflow-y: auto;
     }
 
@@ -1215,9 +1427,10 @@ input {
     .chat-list-section {
         display: block;
 
-        flex: none;
+        flex: 1;
+        min-height: 0;
 
-        max-height: 235px;
+        max-height: none;
 
         padding: 15px 2px 10px;
 
@@ -1235,6 +1448,7 @@ input {
     .chat-list-avatar {
         width: 41px;
         height: 41px;
+
         min-width: 41px;
     }
 
@@ -1256,12 +1470,14 @@ input {
 
     .profile {
         padding: 12px 2px 2px;
+
         gap: 10px;
     }
 
     .avatar {
         width: 39px;
         height: 39px;
+
         min-width: 39px;
 
         font-size: 16px;
@@ -1281,61 +1497,133 @@ input {
     }
 
 
-    /* CONVERSATION */
+    /* CONVERSATION DEFAULT */
 
     .conversation {
+        display: none;
+
         width: 100%;
+        height: 100%;
 
-        height: 72vh;
-        height: 72dvh;
+        min-width: 0;
+        min-height: 0;
 
-        min-height: 480px;
-
-        flex: none;
+        flex: 1;
 
         overflow: hidden;
     }
 
+
+    /* ======================================
+       MOBILE - OPEN CHAT SCREEN
+    ====================================== */
+
+    .chat-container.mobile-chat-open {
+        display: flex;
+
+        flex-direction: column;
+
+        width: 100%;
+        height: 100vh;
+        height: 100dvh;
+
+        overflow: hidden;
+    }
+
+    .chat-container.mobile-chat-open .sidebar {
+        display: none;
+    }
+
+    .chat-container.mobile-chat-open .conversation {
+        display: flex;
+
+        width: 100%;
+        height: 100%;
+
+        min-height: 0;
+
+        flex: 1;
+
+        overflow: hidden;
+    }
+
+
+    /* CHAT HEADER */
+
     .conversation-header {
         min-height: 68px;
 
-        padding: 12px 14px;
+        padding: 10px 12px;
 
         gap: 8px;
 
-        flex-wrap: wrap;
+        flex-wrap: nowrap;
+
+        justify-content: flex-start;
+    }
+
+    #mingleMobileBackButton {
+        display: flex;
+
+        flex-shrink: 0;
     }
 
     .chat-user-info {
-        gap: 10px;
+        flex: 1;
+
+        gap: 9px;
+
+        min-width: 0;
     }
 
     .chat-user-info .avatar {
         width: 40px;
         height: 40px;
+
         min-width: 40px;
 
         font-size: 17px;
     }
 
+    .chat-user-details {
+        flex: 1;
+        min-width: 0;
+    }
+
     .chat-user-info h2 {
         font-size: 14px;
+
+        margin-bottom: 5px;
     }
 
     .chat-user-info p {
-        font-size: 11px;
+        font-size: 10px;
+    }
+
+
+    /* CALL BUTTONS */
+
+    .conversation-header button {
+        flex-shrink: 0;
     }
 
 
     /* MESSAGES */
 
     .messages-container {
+        flex: 1;
+        min-height: 0;
+
         padding: 14px 12px;
+
         gap: 10px;
+
+        overflow-y: auto;
     }
 
     .message {
         max-width: 85%;
+
         padding: 10px 13px;
     }
 
@@ -1345,6 +1633,34 @@ input {
 
     .message-time {
         font-size: 9px;
+    }
+
+
+    /* CALL HISTORY */
+
+    .call-history-message {
+        max-width: 95%;
+
+        gap: 9px;
+
+        padding: 11px 13px;
+    }
+
+    .call-history-icon {
+        width: 35px;
+        height: 35px;
+
+        min-width: 35px;
+
+        font-size: 17px;
+    }
+
+    .call-history-info h4 {
+        font-size: 11px;
+    }
+
+    .call-history-info p {
+        font-size: 10px;
     }
 
 
@@ -1383,12 +1699,15 @@ input {
 
     .message-form {
         padding: 11px 10px;
+
         gap: 8px;
     }
 
     .message-form input {
         padding: 13px 12px;
+
         font-size: 16px;
+
         border-radius: 11px;
     }
 
@@ -1411,6 +1730,7 @@ input {
 
     .conversation-footer {
         padding-bottom: 8px;
+
         font-size: 8px;
     }
 
@@ -1445,8 +1765,30 @@ input {
         height: 32px;
     }
 
-    .conversation {
-        min-height: 440px;
+    .conversation-header {
+        padding-left: 8px;
+        padding-right: 8px;
+
+        gap: 6px;
+    }
+
+    #mingleMobileBackButton {
+        width: 34px;
+        height: 34px;
+
+        min-width: 34px;
+    }
+
+    .chat-user-info {
+        gap: 7px;
+    }
+
+    .chat-user-info h2 {
+        font-size: 12px;
+    }
+
+    .chat-user-info p {
+        font-size: 9px;
     }
 
     .message-form {
@@ -1455,6 +1797,7 @@ input {
 
     .message-form button {
         min-width: 70px;
+
         gap: 6px;
     }
 
@@ -1469,6 +1812,7 @@ input {
 
     .sidebar {
         width: 390px;
+
         padding-left: 25px;
         padding-right: 25px;
     }

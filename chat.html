@@ -51,6 +51,7 @@
                             id="userSearchInput"
                             placeholder="Search by username..."
                             autocomplete="off"
+                            aria-label="Search users by username"
                         >
 
                     </div>
@@ -69,13 +70,26 @@
             <div class="chat-list-section">
 
                 <div class="chat-list-heading">
-                    <h3 class="chat-list-title">Recent Chats</h3>
-                    <span class="chat-list-label">PRIVATE</span>
+
+                    <h3 class="chat-list-title">
+                        Recent Chats
+                    </h3>
+
+                    <span class="chat-list-label">
+                        PRIVATE
+                    </span>
+
                 </div>
 
-                <div id="chatList" class="chat-list">
+                <div
+                    id="chatList"
+                    class="chat-list"
+                >
 
-                    <div class="empty-chats" id="emptyChats">
+                    <div
+                        class="empty-chats"
+                        id="emptyChats"
+                    >
 
                         <div class="empty-icon">✉</div>
 
@@ -96,15 +110,22 @@
             <!-- USER PROFILE -->
             <div class="profile">
 
-                <div class="avatar profile-avatar" id="userAvatar">
+                <div
+                    class="avatar profile-avatar"
+                    id="userAvatar"
+                >
                     M
                 </div>
 
                 <div class="profile-info">
 
-                    <h3 id="userName">Loading...</h3>
+                    <h3 id="userName">
+                        Loading...
+                    </h3>
 
-                    <p id="userEmail">Please wait</p>
+                    <p id="userEmail">
+                        Please wait
+                    </p>
 
                 </div>
 
@@ -115,7 +136,9 @@
                     title="Logout"
                     aria-label="Logout"
                 >
+
                     <span class="logout-icon">↪</span>
+
                 </button>
 
             </div>
@@ -132,9 +155,14 @@
                 id="conversationHeader"
             >
 
+                <!-- Mobile back button is created by chat.js -->
+
                 <div class="chat-user-info">
 
-                    <div class="avatar" id="chatUserAvatar">
+                    <div
+                        class="avatar"
+                        id="chatUserAvatar"
+                    >
                         M
                     </div>
 
@@ -152,6 +180,8 @@
 
                 </div>
 
+                <!-- Audio/video call buttons are created by chat.js -->
+
             </header>
 
 
@@ -161,15 +191,22 @@
                 id="messagesContainer"
             >
 
-                <div class="welcome-content" id="welcomeContent">
+                <div
+                    class="welcome-content"
+                    id="welcomeContent"
+                >
 
-                    <div class="welcome-logo">M</div>
+                    <div class="welcome-logo">
+                        M
+                    </div>
 
                     <div class="welcome-badge">
                         YOUR PERSONAL CHAT SPACE
                     </div>
 
-                    <h1>Welcome to Mingle!</h1>
+                    <h1>
+                        Welcome to Mingle!
+                    </h1>
 
                     <p>
                         Your conversations start here.
@@ -178,9 +215,11 @@
                     </p>
 
                     <div class="welcome-decoration">
+
                         <span></span>
                         <span></span>
                         <span></span>
+
                     </div>
 
                 </div>
@@ -189,7 +228,10 @@
 
 
             <!-- MESSAGE INPUT -->
-            <form class="message-form" id="messageForm">
+            <form
+                class="message-form"
+                id="messageForm"
+            >
 
                 <div class="message-input-wrapper">
 
@@ -199,6 +241,7 @@
                         placeholder="Write a message..."
                         autocomplete="off"
                         disabled
+                        aria-label="Write a message"
                     >
 
                 </div>
@@ -209,16 +252,27 @@
                     disabled
                     aria-label="Send message"
                 >
+
                     <span>Send</span>
-                    <span class="send-icon">➤</span>
+
+                    <span class="send-icon">
+                        ➤
+                    </span>
+
                 </button>
 
             </form>
 
+
+            <!-- FOOTER -->
             <div class="conversation-footer">
+
                 <span>Powered by Mingle</span>
+
                 <span>✦</span>
+
                 <span>Stay connected</span>
+
             </div>
 
         </section>
@@ -226,7 +280,11 @@
     </main>
 
 
-    <script type="module" src="chat.js"></script>
+    <!-- FIREBASE / MINGLE JAVASCRIPT -->
+    <script
+        type="module"
+        src="chat.js"
+    ></script>
 
 </body>
 </html>
