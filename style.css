@@ -1,0 +1,353 @@
+
+/* =====================================
+   MINGLE - AUTHENTICATION DESIGN
+   ===================================== */
+
+/* 1. GLOBAL SETTINGS */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --background: #0b1020;
+    --card: #151e32;
+    --input: #1c2940;
+    --primary: #3977f6;
+    --secondary: #7951e8;
+    --text: #ffffff;
+    --muted: #9aa9c2;
+    --border: #30415c;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: var(--background);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/* 2. MAIN CONTAINER */
+
+.auth-container {
+    min-height: 100vh;
+    display: flex;
+    width: 100%;
+}
+
+/* 3. LEFT BRAND SECTION */
+
+.brand-section {
+    width: 45%;
+    min-height: 100vh;
+
+    background: linear-gradient(
+        135deg,
+        #155eef 0%,
+        #4439ce 50%,
+        #7938d8 100%
+    );
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+
+    padding: 40px;
+}
+
+.logo {
+    width: 90px;
+    height: 90px;
+
+    background: white;
+    color: #285ee5;
+
+    border-radius: 25px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    font-size: 48px;
+    font-weight: 800;
+
+    margin-bottom: 25px;
+
+    box-shadow: 0 15px 40px #00000035;
+}
+
+.brand-section h1 {
+    font-size: 52px;
+    font-weight: 800;
+    letter-spacing: 1px;
+
+    margin-bottom: 18px;
+}
+
+.tagline {
+    font-size: 18px;
+    line-height: 1.8;
+    color: #e5eaff;
+}
+
+/* 4. BACKGROUND DECORATIONS */
+
+.decoration {
+    position: absolute;
+
+    border: 1px solid #ffffff25;
+    border-radius: 50%;
+
+    pointer-events: none;
+}
+
+.decoration-one {
+    width: 350px;
+    height: 350px;
+
+    top: -130px;
+    left: -130px;
+}
+
+.decoration-two {
+    width: 450px;
+    height: 450px;
+
+    bottom: -220px;
+    right: -180px;
+}
+
+/* 5. RIGHT FORM SECTION */
+
+.form-section {
+    width: 55%;
+    min-height: 100vh;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    padding: 40px;
+}
+
+.form-card {
+    width: 100%;
+    max-width: 430px;
+}
+
+/* 6. FORM HEADING */
+
+.form-heading {
+    margin-bottom: 35px;
+}
+
+.form-heading h2 {
+    font-size: 32px;
+    font-weight: 700;
+
+    margin-bottom: 12px;
+}
+
+.form-heading p {
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+/* 7. INPUT GROUPS */
+
+.input-group {
+    margin-bottom: 23px;
+}
+
+.input-group label {
+    display: block;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    margin-bottom: 10px;
+}
+
+.input-group input {
+    width: 100%;
+    height: 54px;
+
+    padding: 0 16px;
+
+    background: var(--input);
+
+    border: 1px solid var(--border);
+    border-radius: 11px;
+
+    outline: none;
+
+    color: white;
+    font-size: 15px;
+
+    transition: all 0.25s ease;
+}
+
+.input-group input::placeholder {
+    color: #7889a5;
+}
+
+.input-group input:focus {
+    border-color: var(--primary);
+
+    box-shadow: 0 0 0 4px #3977f620;
+
+    background: #202e48;
+}
+
+/* 8. MAIN BUTTON */
+
+#mainButton {
+    width: 100%;
+    height: 54px;
+
+    border: none;
+    border-radius: 11px;
+
+    background: linear-gradient(
+        90deg,
+        var(--primary),
+        var(--secondary)
+    );
+
+    color: white;
+
+    font-size: 16px;
+    font-weight: 700;
+
+    cursor: pointer;
+
+    transition: all 0.25s ease;
+}
+
+#mainButton:hover {
+    transform: translateY(-2px);
+
+    box-shadow: 0 10px 25px #3977f640;
+}
+
+#mainButton:active {
+    transform: translateY(0);
+}
+
+#mainButton:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* 9. REGISTER / LOGIN SWITCH */
+
+.switch-text {
+    text-align: center;
+
+    margin-top: 27px;
+
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.switch-text a {
+    color: #7d9fff;
+
+    text-decoration: none;
+    font-weight: 700;
+
+    margin-left: 5px;
+}
+
+.switch-text a:hover {
+    text-decoration: underline;
+}
+
+/* 10. MESSAGE */
+
+.message {
+    text-align: center;
+
+    margin-top: 20px;
+
+    font-size: 14px;
+    line-height: 1.5;
+
+    color: #77a5ff;
+
+    min-height: 20px;
+}
+
+/* 11. RESPONSIVE DESIGN */
+
+@media (max-width: 900px) {
+
+    .brand-section {
+        width: 40%;
+    }
+
+    .form-section {
+        width: 60%;
+        padding: 30px;
+    }
+
+    .brand-section h1 {
+        font-size: 42px;
+    }
+
+}
+
+@media (max-width: 650px) {
+
+    .auth-container {
+        flex-direction: column;
+    }
+
+    .brand-section {
+        width: 100%;
+        min-height: 260px;
+
+        padding: 30px 20px;
+    }
+
+    .brand-section h1 {
+        font-size: 36px;
+    }
+
+    .logo {
+        width: 65px;
+        height: 65px;
+
+        font-size: 35px;
+        border-radius: 19px;
+
+        margin-bottom: 15px;
+    }
+
+    .tagline {
+        font-size: 15px;
+    }
+
+    .form-section {
+        width: 100%;
+        min-height: auto;
+
+        padding: 45px 23px;
+    }
+
+    .form-heading h2 {
+        font-size: 27px;
+    }
+
+}
+

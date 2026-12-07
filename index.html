@@ -1,0 +1,123 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Mingle - Connect with Everyone</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <main class="auth-container">
+
+        <section class="brand-section">
+
+            <div class="logo">M</div>
+
+            <h1>Mingle</h1>
+
+            <p class="tagline">
+                Connect with people.<br>
+                Share your moments.
+            </p>
+
+            <div class="decoration decoration-one"></div>
+            <div class="decoration decoration-two"></div>
+
+        </section>
+
+
+        <section class="form-section">
+
+            <div class="form-card">
+
+                <div class="form-heading">
+                    <h2 id="formTitle">Create an account</h2>
+
+                    <p id="formDescription">
+                        Join Mingle and start connecting.
+                    </p>
+                </div>
+
+
+                <form id="authForm">
+
+                    <div class="input-group" id="usernameGroup">
+
+                        <label for="username">Username</label>
+
+                        <input
+                            type="text"
+                            id="username"
+                            placeholder="Choose a username"
+                            autocomplete="username"
+                        >
+
+                    </div>
+
+
+                    <div class="input-group">
+
+                        <label for="email">Email address</label>
+
+                        <input
+                            type="email"
+                            id="email"
+                            placeholder="Enter your email"
+                            autocomplete="email"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div class="input-group">
+
+                        <label for="password">Password</label>
+
+                        <input
+                            type="password"
+                            id="password"
+                            placeholder="Enter your password"
+                            autocomplete="new-password"
+                            minlength="8"
+                            required
+                        >
+
+                    </div>
+
+
+                    <button type="submit" id="mainButton">
+                        Create account
+                    </button>
+
+                </form>
+
+
+                <p class="switch-text">
+
+                    <span id="switchDescription">
+                        Already have an account?
+                    </span>
+
+                    <a href="#" id="switchLink">Login</a>
+
+                </p>
+
+                <p id="message" class="message"></p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <script type="module" src="script.js"></script>
+
+</body>
+</html>

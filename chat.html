@@ -1,0 +1,135 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Mingle - Your Chats</title>
+
+    <link rel="stylesheet" href="chat.css">
+</head>
+
+<body>
+
+    <main class="chat-container">
+
+        <aside class="sidebar">
+
+            <div class="brand">
+                <div class="logo">M</div>
+                <h1>Mingle</h1>
+            </div>
+
+            <div class="sidebar-heading">
+                <h2>Messages</h2>
+
+                <div class="search-container">
+                    <input
+                        type="text"
+                        id="userSearchInput"
+                        placeholder="Search by username..."
+                        autocomplete="off"
+                    >
+
+                    <div id="searchResults" class="search-results"></div>
+                </div>
+            </div>
+
+            <!-- CHAT LIST -->
+            <div class="chat-list-section">
+
+                <h3 class="chat-list-title">Recent Chats</h3>
+
+                <div id="chatList" class="chat-list">
+
+                    <div class="empty-chats" id="emptyChats">
+                        <div class="empty-icon">✉</div>
+                        <p>Your conversations will appear here.</p>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- USER PROFILE -->
+            <div class="profile">
+
+                <div class="avatar" id="userAvatar">M</div>
+
+                <div class="profile-info">
+                    <h3 id="userName">Loading...</h3>
+                    <p id="userEmail">Please wait</p>
+                </div>
+
+                <button id="logoutButton" class="logout-button">
+                    Logout
+                </button>
+
+            </div>
+
+        </aside>
+
+        <!-- CONVERSATION -->
+        <section class="conversation">
+
+            <header class="conversation-header" id="conversationHeader">
+
+                <div class="chat-user-info">
+
+                    <div class="avatar" id="chatUserAvatar">M</div>
+
+                    <div>
+                        <h2 id="chatUserName">Welcome to Mingle</h2>
+                        <p id="chatUserStatus">
+                            Select a user to start chatting
+                        </p>
+                    </div>
+
+                </div>
+
+            </header>
+
+            <!-- MESSAGES -->
+            <div class="messages-container" id="messagesContainer">
+
+                <div class="welcome-content" id="welcomeContent">
+
+                    <div class="welcome-logo">M</div>
+
+                    <h1>Welcome to Mingle!</h1>
+
+                    <p>
+                        Select a user from the search results
+                        or recent chats to start a conversation.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <!-- MESSAGE INPUT -->
+            <form class="message-form" id="messageForm">
+
+                <input
+                    type="text"
+                    id="messageInput"
+                    placeholder="Write a message..."
+                    autocomplete="off"
+                    disabled
+                >
+
+                <button type="submit" id="sendButton" disabled>
+                    Send
+                </button>
+
+            </form>
+
+        </section>
+
+    </main>
+
+    <script type="module" src="chat.js"></script>
+
+</body>
+</html>
