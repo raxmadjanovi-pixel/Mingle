@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <meta name="theme-color" content="#0b1020">
+    <meta name="description" content="Mingle - Connect and chat with everyone.">
 
     <title>Mingle - Your Chats</title>
 
@@ -59,6 +60,7 @@
                     <div
                         id="searchResults"
                         class="search-results"
+                        aria-live="polite"
                     ></div>
 
                 </div>
@@ -172,7 +174,10 @@
                             Welcome to Mingle
                         </h2>
 
-                        <p id="chatUserStatus">
+                        <p
+                            id="chatUserStatus"
+                            aria-live="polite"
+                        >
                             Select a user to start chatting
                         </p>
 
@@ -189,6 +194,9 @@
             <div
                 class="messages-container"
                 id="messagesContainer"
+                role="log"
+                aria-live="polite"
+                aria-label="Chat messages"
             >
 
                 <div
@@ -231,6 +239,7 @@
             <form
                 class="message-form"
                 id="messageForm"
+                autocomplete="off"
             >
 
                 <div class="message-input-wrapper">

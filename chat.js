@@ -94,7 +94,6 @@ const searchResults = document.getElementById("searchResults");
 
 const messageForm = document.getElementById("messageForm");
 const messagesContainer = document.getElementById("messagesContainer");
-
 const chatList = document.getElementById("chatList");
 
 const chatContainer =
@@ -102,7 +101,7 @@ const chatContainer =
 
 
 // ==========================================
-// 5. VARIABLES
+// 5. GENERAL VARIABLES
 // ==========================================
 
 let currentUser = null;
@@ -141,7 +140,6 @@ let incomingCallPanel = null;
 
 let callTimerInterval = null;
 let callStartedAt = null;
-
 let callTimerElement = null;
 
 const rtcConfiguration = {
@@ -159,9 +157,6 @@ const rtcConfiguration = {
 function setupMobileNavigation() {
 
     if (!chatContainer) return;
-
-    // Mobile navigation styles are added by JavaScript.
-    // This means no separate HTML button is required.
 
     if (!document.getElementById("mingleMobileNavigationStyles")) {
 
@@ -270,13 +265,10 @@ function setupMobileNavigation() {
         backButton.setAttribute("aria-label", "Back to chats");
         backButton.title = "Back to chats";
 
-        backButton.addEventListener("click", () => {
-            showMobileChatList();
-        });
+        backButton.addEventListener("click", showMobileChatList);
 
         header.insertBefore(backButton, header.firstChild);
     }
-
 }
 
 
@@ -285,11 +277,8 @@ function showMobileConversation() {
     if (!chatContainer) return;
 
     if (window.matchMedia("(max-width: 700px)").matches) {
-
         chatContainer.classList.add("mobile-chat-open");
-
     }
-
 }
 
 
@@ -298,7 +287,6 @@ function showMobileChatList() {
     if (!chatContainer) return;
 
     chatContainer.classList.remove("mobile-chat-open");
-
 }
 
 
@@ -336,11 +324,8 @@ function unlockRingtoneAudio() {
         });
 
     } catch (error) {
-
         console.error("MINGLE: Audio initialization error:", error);
-
     }
-
 }
 
 document.addEventListener("click", unlockRingtoneAudio);
@@ -389,7 +374,6 @@ function playRingtoneTone(frequency, startTime, duration) {
 
     oscillator.start(startTime);
     oscillator.stop(startTime + duration + 0.02);
-
 }
 
 
@@ -404,7 +388,6 @@ function playRingtoneSequence() {
 
     playRingtoneTone(660, now, 0.25);
     playRingtoneTone(880, now + 0.3, 0.3);
-
 }
 
 
@@ -433,7 +416,6 @@ function startRingtone() {
         }
 
     }, 1800);
-
 }
 
 
@@ -443,7 +425,6 @@ function stopRingtone() {
         clearInterval(ringtoneTimer);
         ringtoneTimer = null;
     }
-
 }
 
 
@@ -490,9 +471,7 @@ onAuthStateChanged(auth, function(user) {
         endCall(false);
 
         window.location.href = "index.html";
-
     }
-
 });
 
 
@@ -530,19 +509,13 @@ function setupPresence(uid) {
                 });
 
             } catch (error) {
-
                 console.error("Presence setup error:", error);
-
             }
-
         },
         function(error) {
-
             console.error("Connection listener error:", error);
-
         }
     );
-
 }
 
 
@@ -584,7 +557,6 @@ logoutButton.addEventListener("click", async function() {
                     lastChanged: rtdbServerTimestamp()
                 }
             );
-
         }
 
         await signOut(auth);
@@ -598,9 +570,7 @@ logoutButton.addEventListener("click", async function() {
         alert("Could not log out. Please try again.");
 
         logoutButton.disabled = false;
-
     }
-
 });
 
 
@@ -660,11 +630,9 @@ userSearchInput.addEventListener("input", async () => {
                     ...user,
                     uid: userDoc.id
                 });
-
             });
 
             searchResults.appendChild(result);
-
         });
 
     } catch (error) {
@@ -673,9 +641,7 @@ userSearchInput.addEventListener("input", async () => {
 
         searchResults.textContent =
             "Search failed. Please try again.";
-
     }
-
 });
 
 
@@ -752,10 +718,8 @@ async function openPrivateChat(selectedUser) {
             if (item.dataset.conversationId === conversationId) {
                 item.classList.add("active");
             }
-
         });
 
-        // On phones, open the conversation as a full-screen view.
         showMobileConversation();
 
         console.log("Private chat opened:", conversationId);
@@ -765,9 +729,7 @@ async function openPrivateChat(selectedUser) {
         console.error("Private chat error:", error);
 
         alert("Could not open conversation. Check Console.");
-
     }
-
 }
 
 
@@ -796,17 +758,14 @@ function listenForCurrentChatStatus(uid) {
                 status && status.state === "online"
                     ? "Online"
                     : "Offline";
-
         },
         function(error) {
 
             console.error("User status error:", error);
 
             chatUserStatus.textContent = "Status unavailable";
-
         }
     );
-
 }
 
 
@@ -821,26 +780,110 @@ function clearChatStatusListeners() {
     });
 
     chatStatusListeners.clear();
-
 }
 
 
 // ==========================================
-// 16. RECENT CHATS
+// 16. CALL HISTORY FORMATTING
 // ==========================================
+
+function formatCallDuration(totalSeconds) {
+
+    const seconds = Math.max(
+        0,
+        Math.floor(Number(totalSeconds) || 0)
+    );
+
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    const remainingSeconds = seconds % 60;
+
+    if (hours > 0) {
+
+        return [
+            String(hours).padStart(2, "0"),
+            String(minutes).padStart(2, "0"),
+            String(remainingSeconds).padStart(2, "0")
+        ].join(":");
+    }
+
+    return [
+        String(minutes).padStart(2, "0"),
+        String(remainingSeconds).padStart(2, "0")
+    ].join(":");
+}
+
+
+function formatMessageTime(timestamp) {
+
+    if (!timestamp || !timestamp.toDate) {
+        return "Sending...";
+    }
+
+    return timestamp.toDate().toLocaleTimeString(
+        "uz-UZ",
+        {
+            hour: "2-digit",
+            minute: "2-digit"
+        }
+    );
+}
+
+
+function getCallHistoryTitle(message) {
+
+    const callType =
+        message.callType === "video"
+            ? "Video call"
+            : "Audio call";
+
+    switch (message.callStatus) {
+
+        case "canceled":
+            return "Canceled call";
+
+        case "declined":
+            return "Declined call";
+
+        case "missed":
+            return "Missed call";
+
+        case "completed":
+        default:
+            return callType;
+    }
+}
+
+
+function getCallHistoryIcon(message) {
+
+    if (
+        message.callStatus === "canceled" ||
+        message.callStatus === "declined" ||
+        message.callStatus === "missed"
+    ) {
+        return "📞";
+    }
+
+    return message.callType === "video"
+        ? "📹"
+        : "📞";
+}
+
 
 function getLastMessagePreview(message, userId) {
 
     if (message.type === "call") {
 
-        const callName =
-            message.callType === "video"
-                ? "📹 Video call"
-                : "📞 Audio call";
+        const title = getCallHistoryTitle(message);
 
-        return callName + " · " +
-            formatCallDuration(message.durationSeconds || 0);
+        if (message.callStatus === "completed") {
 
+            return title + " · " +
+                formatCallDuration(message.durationSeconds || 0);
+        }
+
+        return title;
     }
 
     const text = message.text || "";
@@ -848,9 +891,12 @@ function getLastMessagePreview(message, userId) {
     return message.senderId === userId
         ? "You: " + text
         : text;
-
 }
 
+
+// ==========================================
+// 17. RECENT CHATS
+// ==========================================
 
 function listenForChatList(userId) {
 
@@ -960,7 +1006,6 @@ function listenForChatList(userId) {
                                             minute: "2-digit"
                                         }
                                     );
-
                             }
 
                         } else if (
@@ -979,7 +1024,6 @@ function listenForChatList(userId) {
                                         minute: "2-digit"
                                     }
                                 );
-
                         }
 
                         return {
@@ -990,7 +1034,6 @@ function listenForChatList(userId) {
                             time: lastMessageTime,
                             activityDate: lastActivityDate
                         };
-
                     })
                 );
 
@@ -1010,7 +1053,6 @@ function listenForChatList(userId) {
                         : 0;
 
                     return dateB - dateA;
-
                 });
 
                 clearChatStatusListeners();
@@ -1075,7 +1117,6 @@ function listenForChatList(userId) {
                                 status && status.state === "online"
                                     ? "status-dot online"
                                     : "status-dot offline";
-
                         },
                         function(error) {
 
@@ -1083,7 +1124,6 @@ function listenForChatList(userId) {
                                 "Chat list status error:",
                                 error
                             );
-
                         }
                     );
 
@@ -1098,11 +1138,9 @@ function listenForChatList(userId) {
                             uid: item.uid,
                             username: item.username
                         });
-
                     });
 
                     chatList.appendChild(chatItem);
-
                 });
 
                 if (chatList.children.length === 0) {
@@ -1112,7 +1150,6 @@ function listenForChatList(userId) {
                             No conversations yet.
                         </div>
                     `;
-
                 }
 
             } catch (error) {
@@ -1126,25 +1163,19 @@ function listenForChatList(userId) {
                             Could not load conversations.
                         </div>
                     `;
-
                 }
-
             }
-
         },
 
         function(error) {
-
             console.error("Chat list listener error:", error);
-
         }
     );
-
 }
 
 
 // ==========================================
-// 17. SEND MESSAGE
+// 18. SEND MESSAGE
 // ==========================================
 
 messageForm.addEventListener("submit", async function(event) {
@@ -1190,60 +1221,8 @@ messageForm.addEventListener("submit", async function(event) {
         console.error("Message sending error:", error);
 
         alert("Message could not be sent. Please try again.");
-
     }
-
 });
-
-
-// ==========================================
-// 18. CALL HISTORY DISPLAY HELPERS
-// ==========================================
-
-function formatCallDuration(totalSeconds) {
-
-    const seconds = Math.max(
-        0,
-        Math.floor(Number(totalSeconds) || 0)
-    );
-
-    const hours = Math.floor(seconds / 3600);
-    const minutes = Math.floor((seconds % 3600) / 60);
-    const remainingSeconds = seconds % 60;
-
-    if (hours > 0) {
-
-        return [
-            String(hours).padStart(2, "0"),
-            String(minutes).padStart(2, "0"),
-            String(remainingSeconds).padStart(2, "0")
-        ].join(":");
-
-    }
-
-    return [
-        String(minutes).padStart(2, "0"),
-        String(remainingSeconds).padStart(2, "0")
-    ].join(":");
-
-}
-
-
-function formatMessageTime(timestamp) {
-
-    if (!timestamp || !timestamp.toDate) {
-        return "Sending...";
-    }
-
-    return timestamp.toDate().toLocaleTimeString(
-        "uz-UZ",
-        {
-            hour: "2-digit",
-            minute: "2-digit"
-        }
-    );
-
-}
 
 
 // ==========================================
@@ -1286,7 +1265,8 @@ function listenForMessages(conversationId) {
                 const isMyMessage =
                     message.senderId === currentUser.uid;
 
-                // CALL HISTORY MESSAGE
+
+                // CALL HISTORY ITEM
 
                 if (message.type === "call") {
 
@@ -1294,55 +1274,85 @@ function listenForMessages(conversationId) {
                         "message call-history-message";
 
                     messageElement.style.cssText = `
-                        max-width: 280px;
-                        margin: 10px auto;
-                        padding: 12px 16px;
-                        border-radius: 14px;
-                        background: rgba(100, 116, 139, 0.15);
-                        text-align: center;
+                        max-width:280px;
+                        margin:10px auto;
+                        padding:13px 17px;
+                        border-radius:14px;
+                        background:rgba(100,116,139,.15);
+                        text-align:center;
+                        border:1px solid rgba(148,163,184,.15);
                     `;
 
                     const icon = document.createElement("div");
 
                     icon.textContent =
-                        message.callType === "video"
-                            ? "📹"
-                            : "📞";
+                        getCallHistoryIcon(message);
 
-                    icon.style.fontSize = "23px";
+                    icon.style.fontSize = "25px";
 
                     const title = document.createElement("div");
 
                     title.textContent =
-                        message.callType === "video"
-                            ? "Video call"
-                            : "Audio call";
+                        getCallHistoryTitle(message);
 
-                    title.style.cssText =
-                        "font-weight:600;margin-top:5px;";
+                    title.style.cssText = `
+                        font-weight:600;
+                        margin-top:6px;
+                    `;
+
+                    const direction = document.createElement("div");
+
+                    direction.textContent =
+                        message.callerId === currentUser.uid
+                            ? "Outgoing call"
+                            : "Incoming call";
+
+                    direction.style.cssText = `
+                        font-size:12px;
+                        opacity:.7;
+                        margin-top:4px;
+                    `;
 
                     const duration = document.createElement("div");
 
-                    duration.textContent =
-                        "Duration: " +
-                        formatCallDuration(
-                            message.durationSeconds || 0
-                        );
+                    if (message.callStatus === "completed") {
 
-                    duration.style.cssText =
-                        "font-size:13px;margin-top:5px;";
+                        duration.textContent =
+                            "Duration: " +
+                            formatCallDuration(
+                                message.durationSeconds || 0
+                            );
+
+                    } else {
+
+                        duration.textContent =
+                            message.callStatus === "declined"
+                                ? "The call was declined"
+                                : message.callStatus === "missed"
+                                    ? "You missed this call"
+                                    : "The call was canceled";
+                    }
+
+                    duration.style.cssText = `
+                        font-size:13px;
+                        margin-top:6px;
+                    `;
 
                     const time = document.createElement("div");
 
                     time.textContent =
                         formatMessageTime(message.createdAt);
 
-                    time.style.cssText =
-                        "font-size:11px;opacity:.7;margin-top:5px;";
+                    time.style.cssText = `
+                        font-size:11px;
+                        opacity:.7;
+                        margin-top:6px;
+                    `;
 
                     messageElement.append(
                         icon,
                         title,
+                        direction,
                         duration,
                         time
                     );
@@ -1351,6 +1361,7 @@ function listenForMessages(conversationId) {
 
                     return;
                 }
+
 
                 // NORMAL TEXT MESSAGE
 
@@ -1387,21 +1398,16 @@ function listenForMessages(conversationId) {
                 );
 
                 messagesContainer.appendChild(messageElement);
-
             });
 
             messagesContainer.scrollTop =
                 messagesContainer.scrollHeight;
-
         },
 
         function(error) {
-
             console.error("Message loading error:", error);
-
         }
     );
-
 }
 
 
@@ -1409,29 +1415,54 @@ function listenForMessages(conversationId) {
 // 20. SAVE CALL TO CHAT HISTORY
 // ==========================================
 
-async function saveCallHistory(call, endedAt) {
+async function saveCallHistory(
+    call,
+    endedAt,
+    finalStatus = "completed"
+) {
 
     if (
         !call ||
         !call.id ||
         !call.conversationId ||
-        call.role !== "caller" ||
-        !call.callStartedAt
+        !call.callerId ||
+        !call.calleeId
     ) {
         return;
     }
 
-    const durationSeconds = Math.max(
-        0,
-        Math.floor(
-            (endedAt - call.callStartedAt) / 1000
+    const acceptedAt =
+        Number(call.acceptedAt || call.callStartedAt || 0);
+
+    const validEndTime =
+        Number(endedAt) || Date.now();
+
+    // A call that was never accepted has zero duration.
+    const durationSeconds = acceptedAt
+        ? Math.max(
+            0,
+            Math.floor((validEndTime - acceptedAt) / 1000)
         )
-    );
+        : 0;
+
+    let callStatus = finalStatus;
+
+    if (callStatus === "ended") {
+        callStatus = acceptedAt ? "completed" : "canceled";
+    }
+
+    if (
+        callStatus !== "completed" &&
+        callStatus !== "canceled" &&
+        callStatus !== "declined" &&
+        callStatus !== "missed"
+    ) {
+        callStatus = acceptedAt ? "completed" : "canceled";
+    }
 
     try {
 
-        // A fixed document ID prevents duplicate history entries
-        // if both the local end handler and remote listener run.
+        // The fixed document ID prevents duplicate call entries.
 
         const historyRef = doc(
             db,
@@ -1444,17 +1475,25 @@ async function saveCallHistory(call, endedAt) {
         await setDoc(historyRef, {
 
             type: "call",
-            callType: call.type,
 
-            senderId: call.callerId || currentUser.uid,
+            callId: call.id,
+            callType: call.callType || call.type || "audio",
+            callStatus,
+
+            callerId: call.callerId,
+            calleeId: call.calleeId,
+
+            senderId: call.callerId,
             senderName: call.callerName || "Mingle User",
 
-            callerId: call.callerId || currentUser.uid,
-            calleeId: call.remoteUid,
-
             durationSeconds,
-            startedAt: call.callStartedAt,
-            endedAt,
+
+            acceptedAt: acceptedAt || null,
+            startedAt: acceptedAt
+                ? new Date(acceptedAt)
+                : null,
+
+            endedAt: new Date(validEndTime),
 
             createdAt: serverTimestamp()
 
@@ -1471,6 +1510,7 @@ async function saveCallHistory(call, endedAt) {
         console.log(
             "MINGLE: Call history saved:",
             call.id,
+            callStatus,
             formatCallDuration(durationSeconds)
         );
 
@@ -1481,8 +1521,10 @@ async function saveCallHistory(call, endedAt) {
             error
         );
 
+        console.error(
+            "Check your Firestore Rules if permission is denied."
+        );
     }
-
 }
 
 
@@ -1503,8 +1545,6 @@ function createCallInterface() {
         console.error("MINGLE CALL: Chat header was not found.");
         return;
     }
-
-    // Ensure the mobile back button exists.
 
     setupMobileNavigation();
 
@@ -1539,7 +1579,7 @@ function createCallInterface() {
     header.appendChild(callButtons);
 
 
-    // Main call panel
+    // MAIN CALL PANEL
 
     callUi = document.createElement("section");
 
@@ -1567,8 +1607,6 @@ function createCallInterface() {
 
     title.style.cssText =
         "margin:0;font:600 22px Arial,sans-serif;text-align:center;";
-
-    // Call duration display
 
     callTimerElement = document.createElement("div");
 
@@ -1669,7 +1707,7 @@ function createCallInterface() {
     document.body.appendChild(callUi);
 
 
-    // Incoming call panel
+    // INCOMING CALL PANEL
 
     incomingCallPanel = document.createElement("div");
 
@@ -1723,7 +1761,6 @@ function createCallInterface() {
     );
 
     document.body.appendChild(incomingCallPanel);
-
 }
 
 
@@ -1743,7 +1780,6 @@ function callButtonStyle() {
         cursor:pointer;
         font-size:14px;
     `;
-
 }
 
 
@@ -1762,7 +1798,6 @@ function setCallPanelVisible(
     if (title) {
         title.textContent = titleText;
     }
-
 }
 
 
@@ -1782,7 +1817,6 @@ function setIncomingPanelVisible(
     if (label) {
         label.textContent = text;
     }
-
 }
 
 
@@ -1828,7 +1862,6 @@ function startCallTimer(startTime) {
 
         callTimerElement.textContent =
             formatCallDuration(elapsedSeconds);
-
     }
 
     updateTimerDisplay();
@@ -1837,18 +1870,14 @@ function startCallTimer(startTime) {
         updateTimerDisplay,
         1000
     );
-
 }
 
 
 function stopCallTimer() {
 
     if (callTimerInterval) {
-
         clearInterval(callTimerInterval);
-
         callTimerInterval = null;
-
     }
 
     callStartedAt = null;
@@ -1856,7 +1885,6 @@ function stopCallTimer() {
     if (callTimerElement) {
         callTimerElement.textContent = "00:00";
     }
-
 }
 
 
@@ -1874,7 +1902,6 @@ async function getCallMedia(callType) {
         throw new Error(
             "Microphone/camera access requires HTTPS or localhost and a supported browser."
         );
-
     }
 
     const constraints = callType === "video"
@@ -1892,7 +1919,6 @@ async function getCallMedia(callType) {
         };
 
     return navigator.mediaDevices.getUserMedia(constraints);
-
 }
 
 
@@ -1921,21 +1947,17 @@ function createPeerConnection(callId, remoteUid) {
                     .getTracks()
                     .some(existing => existing.id === track.id)
             ) {
-
                 remoteMediaStream.addTrack(track);
-
             }
-
         });
 
         if (remoteVideo) {
             remoteVideo.play().catch(() => {});
         }
-
     };
 
 
-    // Send local ICE candidates
+    // SEND LOCAL ICE CANDIDATES
 
     peerConnection.onicecandidate = async (event) => {
 
@@ -1957,15 +1979,12 @@ function createPeerConnection(callId, remoteUid) {
             );
 
         } catch (error) {
-
             console.error("ICE candidate upload failed:", error);
-
         }
-
     };
 
 
-    // Receive remote ICE candidates
+    // RECEIVE REMOTE ICE CANDIDATES
 
     const remoteCandidatesRef = ref(
         rtdb,
@@ -1995,12 +2014,9 @@ function createPeerConnection(callId, remoteUid) {
                     "Could not add remote ICE candidate:",
                     error
                 );
-
             }
-
         }
     );
-
 }
 
 
@@ -2021,7 +2037,6 @@ async function startOutgoingCall(callType) {
         );
 
         return;
-
     }
 
     if (activeCall || peerConnection) {
@@ -2029,7 +2044,6 @@ async function startOutgoingCall(callType) {
         alert("Sizda allaqachon faol qo‘ng‘iroq mavjud.");
 
         return;
-
     }
 
     if (currentChatUserId === currentUser.uid) return;
@@ -2048,7 +2062,6 @@ async function startOutgoingCall(callType) {
 
             localVideo.style.display =
                 callType === "video" ? "block" : "none";
-
         }
 
         const remoteVideo = getRemoteVideoElement();
@@ -2057,7 +2070,6 @@ async function startOutgoingCall(callType) {
 
             remoteVideo.style.display =
                 callType === "video" ? "block" : "none";
-
         }
 
         const newCallRef = push(ref(rtdb, "calls"));
@@ -2075,7 +2087,6 @@ async function startOutgoingCall(callType) {
                 track,
                 localMediaStream
             );
-
         });
 
         const offer = await peerConnection.createOffer();
@@ -2091,10 +2102,10 @@ async function startOutgoingCall(callType) {
 
             conversationId: currentConversationId,
             callerId: currentUser.uid,
+            calleeId: currentChatUserId,
             callerName: currentUser.displayName || "Mingle User",
 
             callStartedAt: null
-
         };
 
         await set(newCallRef, {
@@ -2114,7 +2125,6 @@ async function startOutgoingCall(callType) {
             },
 
             createdAt: Date.now()
-
         });
 
         await set(
@@ -2153,9 +2163,7 @@ async function startOutgoingCall(callType) {
         );
 
         await endCall(false);
-
     }
-
 }
 
 
@@ -2195,7 +2203,6 @@ function listenForIncomingCalls() {
                 setIncomingPanelVisible(false);
 
                 return;
-
             }
 
             const [callId, invitation] = entry;
@@ -2215,16 +2222,12 @@ function listenForIncomingCalls() {
             setIncomingPanelVisible(true, callLabel);
 
             startRingtone();
-
         },
 
         (error) => {
-
             console.error("Incoming call listener error:", error);
-
         }
     );
-
 }
 
 
@@ -2264,7 +2267,6 @@ async function acceptIncomingCall() {
             throw new Error(
                 "This call is no longer available."
             );
-
         }
 
         createCallInterface();
@@ -2281,7 +2283,6 @@ async function acceptIncomingCall() {
 
             localVideo.style.display =
                 call.callType === "video" ? "block" : "none";
-
         }
 
         const remoteVideo = getRemoteVideoElement();
@@ -2290,7 +2291,6 @@ async function acceptIncomingCall() {
 
             remoteVideo.style.display =
                 call.callType === "video" ? "block" : "none";
-
         }
 
         createPeerConnection(
@@ -2304,7 +2304,6 @@ async function acceptIncomingCall() {
                 track,
                 localMediaStream
             );
-
         });
 
         await peerConnection.setRemoteDescription(
@@ -2326,10 +2325,10 @@ async function acceptIncomingCall() {
 
             conversationId: call.conversationId,
             callerId: call.callerId,
+            calleeId: currentUser.uid,
             callerName: call.callerName || "Mingle User",
 
             callStartedAt: acceptedAt
-
         };
 
         await update(
@@ -2380,9 +2379,7 @@ async function acceptIncomingCall() {
         );
 
         await endCall(false);
-
     }
-
 }
 
 
@@ -2425,9 +2422,7 @@ async function declineIncomingCall() {
     } catch (error) {
 
         console.error("Could not decline call:", error);
-
     }
-
 }
 
 
@@ -2454,8 +2449,8 @@ function watchActiveCall(callId) {
 
             const call = snapshot.val();
 
-            // If the call has been accepted, start the timer
-            // on the caller's device using the shared timestamp.
+
+            // CALL ACCEPTED
 
             if (
                 call.status === "accepted" &&
@@ -2475,8 +2470,10 @@ function watchActiveCall(callId) {
                         ? "Video call connected"
                         : "Audio call connected"
                 );
-
             }
+
+
+            // CALL ENDED / DECLINED / MISSED
 
             if (
                 call.status === "declined" ||
@@ -2484,26 +2481,54 @@ function watchActiveCall(callId) {
                 call.status === "missed"
             ) {
 
-                // Only the caller writes the completed call record.
-                // The fixed Firestore document ID prevents duplicates.
+                // The caller saves the call history.
+                // This includes canceled calls that were never answered.
 
-                if (
-                    call.status === "ended" &&
-                    activeCall.role === "caller" &&
-                    activeCall.callStartedAt
-                ) {
+                if (activeCall.role === "caller") {
+
+                    const historyCall = {
+                        ...call,
+
+                        id: callId,
+
+                        type: call.callType,
+                        callType: call.callType,
+
+                        conversationId:
+                            call.conversationId ||
+                            activeCall.conversationId,
+
+                        callerId:
+                            call.callerId ||
+                            activeCall.callerId,
+
+                        calleeId:
+                            call.calleeId ||
+                            activeCall.calleeId,
+
+                        callerName:
+                            call.callerName ||
+                            activeCall.callerName,
+
+                        callStartedAt:
+                            Number(call.acceptedAt) ||
+                            activeCall.callStartedAt ||
+                            null
+                    };
 
                     await saveCallHistory(
-                        activeCall,
-                        Number(call.endedAt) || Date.now()
+                        historyCall,
+                        Number(call.endedAt) || Date.now(),
+                        call.status
                     );
-
                 }
 
                 const message =
                     call.status === "declined"
                         ? "Call declined"
-                        : "Call ended";
+                        : call.status === "missed"
+                            ? "Call missed"
+                            : "Call ended";
 
                 setCallPanelVisible(false);
 
@@ -2512,8 +2537,10 @@ function watchActiveCall(callId) {
                 console.log("MINGLE:", message);
 
                 return;
-
             }
+
+
+            // RECEIVE ANSWER ON CALLER DEVICE
 
             if (
                 activeCall.role === "caller" &&
@@ -2534,20 +2561,14 @@ function watchActiveCall(callId) {
                         "Could not set remote answer:",
                         error
                     );
-
                 }
-
             }
-
         },
 
         (error) => {
-
             console.error("Call state listener error:", error);
-
         }
     );
-
 }
 
 
@@ -2558,37 +2579,43 @@ function watchActiveCall(callId) {
 async function endCall(notifyRemote = true) {
 
     const oldCall = activeCall;
-
     const callId = oldCall?.id;
 
     stopRingtone();
-
     stopCallTimer();
 
-    activeCall = null;
-    incomingCallId = null;
+    // Stop local listeners before changing the call state.
 
     if (unsubscribeCallState) {
-
         unsubscribeCallState();
-
         unsubscribeCallState = null;
-
     }
 
     if (unsubscribeRemoteCandidates) {
-
         unsubscribeRemoteCandidates();
-
         unsubscribeRemoteCandidates = null;
-
     }
 
-    if (notifyRemote && callId) {
+    if (notifyRemote && callId && oldCall) {
 
         try {
 
+            // Read the latest call data first.
+            // This catches an acceptedAt value even if the timer
+            // has not yet updated on this device.
+
+            const callSnapshot = await get(getCallRef(callId));
+
+            const latestCall = callSnapshot.exists()
+                ? callSnapshot.val()
+                : {};
+
             const endedAt = Date.now();
+
+            const acceptedAt =
+                Number(latestCall.acceptedAt) ||
+                Number(oldCall.callStartedAt) ||
+                null;
 
             await update(
                 getCallRef(callId),
@@ -2600,7 +2627,7 @@ async function endCall(notifyRemote = true) {
 
             if (
                 currentUser &&
-                oldCall?.remoteUid
+                oldCall.remoteUid
             ) {
 
                 await remove(
@@ -2612,32 +2639,59 @@ async function endCall(notifyRemote = true) {
                         callId
                     )
                 );
-
             }
 
-            // If this user started the call, save its history.
-            // If the other participant started it, their device
-            // will save the history after receiving the ended status.
+            // Save history on the caller's device.
+            // If the callee ends the call, the caller's listener
+            // receives the ended event and saves the same record.
 
-            if (
-                oldCall?.role === "caller" &&
-                oldCall.callStartedAt
-            ) {
+            if (oldCall.role === "caller") {
 
-                await saveCallHistory(oldCall, endedAt);
+                const historyCall = {
+                    ...latestCall,
 
+                    id: callId,
+
+                    type: oldCall.type,
+                    callType: latestCall.callType || oldCall.type,
+
+                    conversationId:
+                        latestCall.conversationId ||
+                        oldCall.conversationId,
+
+                    callerId:
+                        latestCall.callerId ||
+                        oldCall.callerId,
+
+                    calleeId:
+                        latestCall.calleeId ||
+                        oldCall.calleeId,
+
+                    callerName:
+                        latestCall.callerName ||
+                        oldCall.callerName,
+
+                    callStartedAt: acceptedAt
+                };
+
+                await saveCallHistory(
+                    historyCall,
+                    endedAt,
+                    acceptedAt ? "completed" : "canceled"
+                );
             }
 
         } catch (error) {
 
             console.error(
-                "Could not notify other participant:",
+                "Could not finish or save call:",
                 error
             );
-
         }
-
     }
+
+    activeCall = null;
+    incomingCallId = null;
 
     if (peerConnection) {
 
@@ -2647,7 +2701,6 @@ async function endCall(notifyRemote = true) {
         peerConnection.close();
 
         peerConnection = null;
-
     }
 
     if (localMediaStream) {
@@ -2657,7 +2710,6 @@ async function endCall(notifyRemote = true) {
         });
 
         localMediaStream = null;
-
     }
 
     if (remoteMediaStream) {
@@ -2667,7 +2719,6 @@ async function endCall(notifyRemote = true) {
         });
 
         remoteMediaStream = null;
-
     }
 
     const localVideo = getLocalVideoElement();
@@ -2683,7 +2734,6 @@ async function endCall(notifyRemote = true) {
 
     setCallPanelVisible(false);
     setIncomingPanelVisible(false);
-
 }
 
 
@@ -2715,9 +2765,7 @@ function toggleMicrophone() {
         button.textContent = enabled
             ? "🎙 Mute mic"
             : "🎙 Unmute mic";
-
     }
-
 }
 
 
@@ -2749,9 +2797,7 @@ function toggleCamera() {
         button.textContent = enabled
             ? "📷 Turn camera off"
             : "📷 Turn camera on";
-
     }
-
 }
 
 
@@ -2764,4 +2810,3 @@ createCallInterface();
 console.log(
     "MINGLE: Chat, mobile navigation, call timer, call history and ringtone systems loaded."
 );
-
