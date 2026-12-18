@@ -47,13 +47,21 @@ import {
     get
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
 
+// FIREBASE CLOUD MESSAGING IMPORTS
+import {
+    getMessaging,
+    getToken,
+    onMessage,
+    isSupported
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-messaging.js";
+
 
 // ==========================================
 // 2. FIREBASE CONFIGURATION
 // ==========================================
 
 const firebaseConfig = {
-    apiKey: "AIzaSyBWfg0Qs3YrXLTdZWUB-5c_P4NgPTaXl44",
+    apiKey: "AIzaSyBWfg0QsYrXLTdZWUB-5c_P4NgPTaXl44",
     authDomain: "mingle-5.firebaseapp.com",
     projectId: "mingle-5",
     storageBucket: "mingle-5.firebasestorage.app",
@@ -64,7 +72,24 @@ const firebaseConfig = {
 
 
 // ==========================================
-// 3. INITIALIZE FIREBASE
+// 3. PUSH NOTIFICATION CONFIGURATION
+// ==========================================
+
+// Cloudflare Worker URL
+const MINGLE_WORKER_URL =
+    "https://aged-bush-26b8.raxmadjanovi.workers.dev";
+
+// Firebase Web Push VAPID Public Key
+const MINGLE_VAPID_KEY =
+    "BLJ-Bh4hlrFqSwB4WW1T0Y-dgBzW-siLVZT5kTyhta0hPJeOK_bY2GxX1yKXhAqjRAONFn23Mink3ZB2M5OY5QA";
+
+// Mingle website URL
+const MINGLE_APP_URL =
+    "https://raxmadjanovi-pixel.github.io/Mingle/chat.html";
+
+
+// ==========================================
+// 4. INITIALIZE FIREBASE
 // ==========================================
 
 const app = initializeApp(firebaseConfig);
@@ -80,7 +105,16 @@ const rtdb = getDatabase(
 
 
 // ==========================================
-// 4. HTML ELEMENTS
+// 5. FIREBASE MESSAGING INITIALIZATION
+// ==========================================
+
+let messaging = null;
+
+let messagingSupported = false;
+
+
+// ==========================================
+// 6. HTML ELEMENTS
 // ==========================================
 
 const userName = document.getElementById("userName");
@@ -107,7 +141,7 @@ const chatContainer =
 
 
 // ==========================================
-// 5. GENERAL VARIABLES
+// 7. GENERAL VARIABLES
 // ==========================================
 
 let currentUser = null;
@@ -127,7 +161,268 @@ const chatStatusListeners = new Map();
 
 
 // ==========================================
-// 6. CALL VARIABLES
+// 8. PUSH NOTIFICATION VARIABLES
+// ==========================================
+
+let pushInitializationPromise = null;
+
+let notificationPermissionGranted = false;
+
+let fcmToken = null;
+
+let notificationButton = null;
+
+
+// ==========================================
+// 9. CLOUDFLARE WORKER REQUEST FUNCTION
+// ==========================================
+
+async function callMingleWorker(endpoint, payload = {}) {
+
+    try {
+
+        if (!currentUser) {
+            throw new Error("User is not authenticated.");
+        }
+
+        const idToken = await currentUser.getIdToken();
+
+        const response = await fetch(
+            `${MINGLE_WORKER_URL}/${endpoint}`,
+            {
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${idToken}`
+                },
+
+                body: JSON.stringify(payload)
+            }
+        );
+
+        const responseData = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+            throw new Error(
+                responseData.error ||
+                `Worker request failed: ${response.status}`
+            );
+        }
+
+        return responseData;
+
+    } catch (error) {
+
+        console.warn(
+            `Mingle Worker error (${endpoint}):`,
+            error
+        );
+
+        return null;
+    }
+}
+
+
+// ==========================================
+// MINGLE PUSH NOTIFICATIONS
+// ==========================================
+
+let mingleServiceWorkerRegistration = null;
+
+
+// 1. REGISTER SERVICE WORKER
+async function registerMingleServiceWorker() {
+    try {
+        if (!("serviceWorker" in navigator)) {
+            console.warn("Service Worker is not supported.");
+            return null;
+        }
+
+        mingleServiceWorkerRegistration =
+            await navigator.serviceWorker.register(
+                "/Mingle/firebase-messaging-sw.js",
+                {
+                    scope: "/Mingle/"
+                }
+            );
+
+        console.log("Mingle Service Worker registered.");
+
+        return mingleServiceWorkerRegistration;
+
+    } catch (error) {
+        console.error("Service Worker registration failed:", error);
+        return null;
+    }
+}
+
+
+// 2. INITIALIZE FIREBASE MESSAGING
+async function initializeMingleMessaging() {
+    try {
+        if (!("Notification" in window)) {
+            console.warn("Notifications are not supported.");
+            return false;
+        }
+
+        messagingSupported = await isSupported();
+
+        if (!messagingSupported) {
+            console.warn("Firebase Messaging is not supported.");
+            return false;
+        }
+
+        messaging = getMessaging(app);
+
+        await registerMingleServiceWorker();
+
+        // FOREGROUND MESSAGE LISTENER
+        onMessage(messaging, async (payload) => {
+            console.log("Foreground notification:", payload);
+
+            const data = payload.data || {};
+
+            const title = data.title || "Mingle";
+
+            const options = {
+                body: data.body || "You have a new notification.",
+                icon: "/Mingle/favicon.ico",
+                data: {
+                    url: data.url || MINGLE_APP_URL
+                }
+            };
+
+            if (
+                Notification.permission === "granted" &&
+                mingleServiceWorkerRegistration
+            ) {
+                await mingleServiceWorkerRegistration.showNotification(
+                    title,
+                    options
+                );
+            }
+        });
+
+        console.log("Mingle Messaging initialized.");
+
+        return true;
+
+    } catch (error) {
+        console.error("Messaging initialization failed:", error);
+        return false;
+    }
+}
+
+
+// 3. ENABLE PUSH NOTIFICATIONS
+
+async function enableMingleNotifications() {
+    try {
+        if (!currentUser) {
+            alert("Please log in to Mingle first.");
+            return;
+        }
+
+        if (!("Notification" in window)) {
+            alert("Your browser does not support notifications.");
+            return;
+        }
+
+        // REQUEST PERMISSION DIRECTLY AFTER BUTTON CLICK
+        const permission = await Notification.requestPermission();
+
+        if (permission !== "granted") {
+            alert("Notification permission was not granted.");
+            return;
+        }
+
+        notificationPermissionGranted = true;
+
+        const initialized = await initializeMingleMessaging();
+
+        if (!initialized) {
+            alert("Firebase Messaging could not be initialized.");
+            return;
+        }
+
+        const token = await getToken(messaging, {
+            vapidKey: MINGLE_VAPID_KEY,
+            serviceWorkerRegistration: mingleServiceWorkerRegistration
+        });
+
+        if (!token) {
+            alert("Could not generate notification token.");
+            return;
+        }
+
+        fcmToken = token;
+
+        const result = await callMingleWorker("register-token", {
+            token: fcmToken
+        });
+
+        if (result) {
+            const buttonText = document.getElementById(
+                "notificationButtonText"
+            );
+
+            if (buttonText) {
+                buttonText.textContent = "Notifications Enabled";
+            }
+
+            alert("Mingle notifications enabled successfully!");
+        } else {
+            alert("Could not register your notification token.");
+        }
+
+    } catch (error) {
+        console.error("Enabling notifications failed:", error);
+        alert("Something went wrong. Check the browser console.");
+    }
+}
+
+
+
+// 4. CHECK EXISTING NOTIFICATION PERMISSION
+async function checkMingleNotifications() {
+    try {
+        if (
+            !("Notification" in window) ||
+            Notification.permission !== "granted"
+        ) {
+            return;
+        }
+
+        notificationPermissionGranted = true;
+
+        const initialized = await initializeMingleMessaging();
+
+        if (!initialized) return;
+
+        const token = await getToken(messaging, {
+            vapidKey: MINGLE_VAPID_KEY,
+            serviceWorkerRegistration: mingleServiceWorkerRegistration
+        });
+
+        if (token) {
+            fcmToken = token;
+
+            await callMingleWorker("register-token", {
+                token: fcmToken
+            });
+
+            console.log("Existing notification token registered.");
+        }
+
+    } catch (error) {
+        console.error("Notification check failed:", error);
+    }
+}
+
+
+// ==========================================
+// 10. CALL VARIABLES
 // ==========================================
 
 let activeCall = null;
@@ -162,10 +457,9 @@ const rtcConfiguration = {
     ]
 };
 
-
 // ==========================================
 // 7. MOBILE CHAT NAVIGATION
-// ==========================================
+// ==========================================/
 
 function setupMobileNavigation() {
 
@@ -524,7 +818,7 @@ async function initializeAuthentication() {
             "MINGLE: Local authentication persistence enabled."
         );
 
-        onAuthStateChanged(auth, function(user) {
+        onAuthStateChanged(auth, async function(user) {
 
             if (user) {
 
@@ -548,6 +842,12 @@ async function initializeAuthentication() {
                 createCallInterface();
 
                 listenForIncomingCalls();
+
+             // INITIALIZE MINGLE PUSH NOTIFICATIONS
+             
+             await checkMingleNotifications();
+
+             setupMingleNotificationButton();
 
                 console.log(
                     "MINGLE: Existing session restored:",
@@ -592,6 +892,38 @@ async function initializeAuthentication() {
 }
 
 initializeAuthentication();
+
+
+// ==========================================
+// NOTIFICATION BUTTON SETUP
+// ==========================================
+
+function setupMingleNotificationButton() {
+    const button = document.getElementById(
+        "enableNotificationsButton"
+    );
+
+    const buttonText = document.getElementById(
+        "notificationButtonText"
+    );
+
+    if (!button || button.dataset.listenerAttached === "true") {
+        return;
+    }
+
+    button.dataset.listenerAttached = "true";
+
+    button.addEventListener("click", enableMingleNotifications);
+
+    if (
+        "Notification" in window &&
+        Notification.permission === "granted"
+    ) {
+        if (buttonText) {
+            buttonText.textContent = "Notifications Enabled";
+        }
+    }
+}
 
 
 // ==========================================
